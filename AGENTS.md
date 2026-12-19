@@ -21,7 +21,7 @@
   index.html   给人看的唯一入口            VIDEO.md   给模型和下游读的拆片包入口
   story.json   剧本源码，唯一手改、lock 锁它    source.mp4 原片
   video/       拆片包正文（生成的）          pages/     index.html 里显示的页面、PDF、script.md
-  frames/      每镜首中尾帧                characters/ 角色图、配音样本
+  frames/      每镜首中尾帧（中=关键帧）     characters/ 角色图、配音样本
   data/        report.json、字幕轨、source.json、*.prev.json
   analysis/    答案缓存、等 agent 答的题、联系表     decomp/  rea-video 的输出
 ```
@@ -38,7 +38,7 @@
 每个阶段读 story.json → 改 → 重算检查 → 存盘，并重出审核页和拆片包）。下面各阶段模块只改传进来的 story，不自己读写 story.json：
 
 - `ingest.py` 导入视频：只收已经在本地的视频文件，不从链接下载
-- `perceive.py` 感知：切镜/分轨（rea-video）+ 字幕 OCR + VLM 角色表和逐镜拆解（快拆 5 镜一批）
+- `perceive.py` 感知：先看后切（`survey`：rea-video 的全片总览图 → 有转场、拿不准的地方加密细看，题由我们的模型答，只问切点）→ 切镜/分轨（rea-video 按 survey 的切点）+ 字幕 OCR + VLM 角色表和逐镜拆解（快拆 5 镜一批）
 - `subtitles.py` 字幕轨（纯本地 OCR）：只认字幕行上的字（`find_row`），画面里的字不进台词；`redo subtitles` 只重读字幕轨
 - `refine.py` 全剧级核对：字幕校对、逐句标说话人（先按上下文，和逐镜看图不一致的句子再看图裁决）、合并乔装/换装的同一角色
 - `breakdown/` 深度拆解，一个文件一类：`scenes`（画风档案、分场造型）、`screen_text`（画面文字）、`staging`（机位视线特效）、
@@ -70,6 +70,11 @@
 
 - `cli.py` 命令：analyze / series / script / deepen / lock / redo <步骤>（`redo pages` 只重出页面和拆片包，不调模型）/ ingest
 - `media.py` 分析用的 ffmpeg/OpenCV 和联系表；所有拆解提示词在 `prompts.py`
+- `lang.py`：整理出来的东西用用户的语言写（`--lang`，单集记在 `data/source.json`，整部剧记在 `series.json`，各集跟整部剧走）。
+  两半：答案给人读的模型调用加 `prose=True`，非中文时提示词末尾追加语言要求（中文不加，已有目录的答案缓存不受影响）；
+  页面、拆片包、lint 里给人看的字用 `_("中文原文")` 包起来，英文在 `rea_toon/i18n/en_*.py`（`T = {中文: 英文}`），
+  模板用具名占位符 `_("第 {ep} 集").format(ep=…)`，在出页面时调用、不在 import 时。进提示词的字和存进 story.json 被代码比对的值（爽/憋、特写…）不包，显示时再翻。
+  台词、字幕不翻译。新加页面文字要同时加英文条目。
 - `vlm.py`：谁来看图作答。默认 agent（题写进 `<work>/analysis/agent/`，命令以退出码 3 停下，你看图写 `<key>.answer.json` 后原样重跑，
   步骤见 `skills/rea-toon/SKILL.md`）；用户配了 `REA_TOON_VLM_*` 或加 `--backend api` 才调接口模型。
   未答的题用 `NeedAgent`（BaseException）中断，各阶段的 `except Exception` 不要改成会吞掉它的写法；
@@ -82,4 +87,4 @@
 - 给模型的图是一集里最大的 token 开销（联系表、逐镜拼图、认脸参考图）：加图、放大图之前先算像素；长剧的省法和实测见 `skills/rea-toon/references/series.md`。
 - 改拆解提示词会让已有工作目录的答案缓存失效（重跑要重新付费，或由 agent 重新作答），没必要不改措辞。
 - 不要提交密钥、服务器密码和 `work/`。
-- 协议：PolyForm Noncommercial 1.0.0（不允许商用，`LICENSE`）。README 有中英两版（`README.md` 英文、`i18n/README_zh.md` 中文，结构参照 rea-video），改一版要同步另一版；只写结合 agent 的用法，不写手动安装和命令表；片源只说本地视频。
+- 协议：PolyForm Noncommercial 1.0.0（不允许商用，`LICENSE`）。README 有中英日三版（`README.md` 英文、`i18n/README_zh.md` 中文、`i18n/README_ja.md` 日文，结构参照 rea-video），改一版要同步另外两版；只写结合 agent 的用法，不写手动安装和命令表；片源只说本地视频。

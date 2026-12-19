@@ -11,7 +11,7 @@ AI 拆解学习短剧：rea-toon 是用来学习短剧的工具。
 
 拆解结果同时写成 **[VIDEO.md](https://videomd.github.io/videomd/)**：一个开放格式，agent 一层一层按需读。
 
-中文 | [English](../README.md)
+中文 | [English](../README.md) | [日本語](README_ja.md)
 
 [![Stars](https://img.shields.io/github/stars/JuneYaooo/rea-toon?style=flat)](https://github.com/JuneYaooo/rea-toon/stargazers)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue)
@@ -20,7 +20,7 @@ AI 拆解学习短剧：rea-toon 是用来学习短剧的工具。
 [![Built on rea-video](https://img.shields.io/badge/built%20on-rea--video-6644d8)](https://github.com/JuneYaooo/rea-video)
 [![License: Noncommercial](https://img.shields.io/badge/license-%E9%9D%9E%E5%95%86%E7%94%A8-orange)](../LICENSE)
 
-[![LINUX.DO](https://img.shields.io/badge/LINUX.DO-%E7%A4%BE%E5%8C%BA-1a1a1a?style=for-the-badge)](https://linux.do/) [![Discord](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/dZj8D3GqWT) [![Follow on X](https://img.shields.io/badge/Follow%20%40yao__june12106-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/yao_june12106)
+[![LINUX.DO](https://img.shields.io/badge/LINUX.DO-%E7%A4%BE%E5%8C%BA-1a1a1a?style=for-the-badge)](https://linux.do/) [![Discord](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/dZj8D3GqWT) [![微信交流群](https://img.shields.io/badge/%E5%BE%AE%E4%BF%A1%E4%BA%A4%E6%B5%81%E7%BE%A4-07C160?style=for-the-badge&logo=wechat&logoColor=white)](#社区) [![Follow on X](https://img.shields.io/badge/Follow%20%40yao__june12106-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/yao_june12106)
 
 ⭐ *觉得有用就点个 Star 吧，能让更多人看到它！*
 
@@ -40,6 +40,8 @@ rea-toon 是给 AI agent 用的。打开 Claude Code、Codex 这类能跑命令�
 
 agent 会自己装好命令行工具，读懂拆解流程（[skills/rea-toon/SKILL.md](../skills/rea-toon/SKILL.md)），然后一路跑完。电脑上需要有 ffmpeg 和 Python 3.10 以上。
 
+**Agent 插件。** 在 Codex 或 Claude Code 中添加 `JuneYaooo/rea-toon` 插件市场，再安装 `rea-toon@rea-toon`。在 Claude Code 中，请在插件详情面板选择安装范围。第一次使用时，让 agent 安装命令行工具。
+
 **必须能看图。** 拆解要看每一镜的画面，所以两者至少要有一个：你用的 agent 本身能看图（Claude Code、Codex 都可以），或者给 rea-toon 配一个能看图的接口模型（兼容 OpenAI 接口的都行，比如 Gemini、豆包、Qwen-VL）。默认由 agent 自己看图作答，不用配密钥；几十上百集的长剧建议配接口模型，按次计费，可以并发跑。
 
 **短剧拆解比较耗 token**：每集要看几十张画面拼图，一集大约 30 次看图调用。整部剧建议先拆 5 集试试，看看效果和花费，再接着拆后面的集（agent 会帮你只拆前 5 集）。
@@ -48,6 +50,8 @@ agent 会自己装好命令行工具，读懂拆解流程（[skills/rea-toon/SKI
 
 - **给人看的页面**：只开一个 `index.html`，里面是学习分析、剧本、分镜拆解。
 - **给 AI 读的拆片包**：`VIDEO.md` + `video/`，和 [rea-video](https://github.com/JuneYaooo/rea-video) 用同一个开放格式。之后再问 agent 这部剧的任何问题，或者让下游工具接着用，读的都是它，不用重新看片。
+
+> **用你的语言。** 你用什么语言跟 agent 说话，拆解就用什么语言写：剧情概括、逐镜看点、报告、剧本动作和页面上的标题都是。台词和字幕保持原片的语言。页面框架内置中文和英文，其他语言的内容按你的语言写、页面框架用英文。
 
 ## 拆完是什么样
 
@@ -79,7 +83,7 @@ agent 会自己装好命令行工具，读懂拆解流程（[skills/rea-toon/SKI
 
 ## 怎么拆的
 
-1. **切开**：用 [rea-video](https://github.com/JuneYaooo/rea-video) 切镜头，分出人声和配乐；本地 OCR 读字幕轨，只认字幕行上的字。
+1. **切开**：先看全集总览图，有转场、看不准的地方再加密细看，叠化、划像也能切开；再用 [rea-video](https://github.com/JuneYaooo/rea-video) 按这些切点切镜头，分出人声和配乐；本地 OCR 读字幕轨，只认字幕行上的字。
 2. **认人**：角色表（乔装、换装合并成同一人），逐镜看谁在画面里、在做什么。
 3. **定台词**：全剧逐句标说话人，和逐镜看图对不上的句子再看图裁决。
 4. **读剧本**：分场和每场造型、画面文字、机位视线、戏剧节拍、逐镜看点和情绪、信息差；整部剧每集带着前情拆。
@@ -108,6 +112,12 @@ agent 会自己装好命令行工具，读懂拆解流程（[skills/rea-toon/SKI
 欢迎来 [LINUX.DO](https://linux.do/) 交流使用体验。
 
 遇到问题或者有想法，开一个 [issue](https://github.com/JuneYaooo/rea-toon/issues)。
+
+也欢迎加微信交流群：拆解时遇到的问题、看不懂的镜头、套路讨论和复用经验，都可以在群里交流、分享：
+
+<div align="center">
+<img src="../docs/wechat-group-qr.jpg" width="260" alt="rea-toon 微信交流群二维码">
+</div>
 
 ## 致谢
 

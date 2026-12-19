@@ -11,7 +11,7 @@ A tool for learning from short dramas: why one went viral, how the script is wri
 
 Every breakdown is also written as **[VIDEO.md](https://videomd.github.io/videomd/)**, an open format that agents read layer by layer.
 
-[中文](i18n/README_zh.md) | English
+[中文](i18n/README_zh.md) | English | [日本語](i18n/README_ja.md)
 
 [![Stars](https://img.shields.io/github/stars/JuneYaooo/rea-toon?style=flat)](https://github.com/JuneYaooo/rea-toon/stargazers)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue)
@@ -20,14 +20,14 @@ Every breakdown is also written as **[VIDEO.md](https://videomd.github.io/videom
 [![Built on rea-video](https://img.shields.io/badge/built%20on-rea--video-6644d8)](https://github.com/JuneYaooo/rea-video)
 [![License: Noncommercial](https://img.shields.io/badge/license-noncommercial-orange)](LICENSE)
 
-[![LINUX.DO](https://img.shields.io/badge/LINUX.DO-community-1a1a1a?style=for-the-badge)](https://linux.do/) [![Discord](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/dZj8D3GqWT) [![Follow on X](https://img.shields.io/badge/Follow%20%40yao__june12106-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/yao_june12106)
+[![LINUX.DO](https://img.shields.io/badge/LINUX.DO-community-1a1a1a?style=for-the-badge)](https://linux.do/) [![Discord](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/dZj8D3GqWT) [![WeChat group](https://img.shields.io/badge/WeChat%20group-07C160?style=for-the-badge&logo=wechat&logoColor=white)](i18n/README_zh.md#社区) [![Follow on X](https://img.shields.io/badge/Follow%20%40yao__june12106-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/yao_june12106)
 
 ⭐ *Help more people find rea-toon. Star this repo!*
 
 <a href="docs/demo_en.mp4"><img src="docs/demo_en.gif" width="720" alt="Demo: the pages of a 10-episode drama after the breakdown (study, script, shot script)"></a>
 
 The pages of a 10-episode drama after the breakdown. Click for the full demo with sound (1 min).<br>
-<sub>Translated into English for this demo; rea-toon writes the pages in Chinese.</sub>
+<sub>rea-toon writes the breakdown in the language you talk to your agent in.</sub>
 
 </div>
 
@@ -41,6 +41,8 @@ Install https://github.com/JuneYaooo/rea-toon, then break down this short drama:
 
 The agent installs the CLI, learns the workflow ([skills/rea-toon/SKILL.md](skills/rea-toon/SKILL.md)) and runs it to the end. You need ffmpeg and Python 3.10+.
 
+**Agent plugin.** Add `JuneYaooo/rea-toon` as a marketplace in Codex or Claude Code, then install `rea-toon@rea-toon`. In Claude Code, choose an install scope in the plugin details panel. Ask the agent to set up the CLI the first time you use the skill.
+
 **Vision is required.** The breakdown looks at every shot, so you need at least one of these: an agent that can see images (Claude Code and Codex both can), or a vision model with an OpenAI-compatible API configured for rea-toon (Gemini, Doubao, Qwen-VL…). By default the agent answers itself and no key is needed; for a long series (dozens or hundreds of episodes), configure the API model: billed per call, and it runs in parallel.
 
 **Breaking down a drama uses a lot of tokens**: every episode means looking at dozens of frame grids, about 30 vision calls. For a series, try 5 episodes first to see the results and the cost, then go on with the rest (the agent can break down just the first 5).
@@ -50,7 +52,7 @@ Each breakdown gives you two outputs:
 - **Pages, for you**: open one `index.html`. It holds the study, the script and the shot script.
 - **[VIDEO.md](https://videomd.github.io/videomd/), for your AI**: `VIDEO.md` + `video/`, the same open format as [rea-video](https://github.com/JuneYaooo/rea-video). Ask your agent anything about the drama later, or hand it to other tools: they read this instead of watching the video again.
 
-> The pages and reports are in Chinese for now: rea-toon is made for Chinese short dramas.
+> **Your language.** The breakdown is written in the language you talk to your agent in: the summaries, per-shot notes, report, script actions and the pages' own headings. Dialogue and subtitles stay in the drama's original language. Page frames are built in for English and Chinese; for other languages the content is written in your language inside an English frame.
 
 ## What you get
 
@@ -82,7 +84,7 @@ One video or a whole series; a series can stop and pick up where it left off. Th
 
 ## How it works
 
-1. **Split**: [rea-video](https://github.com/JuneYaooo/rea-video) cuts the shots and separates voice from music; local OCR reads the subtitle track, only text on the subtitle line.
+1. **Split**: the whole episode is looked at on a few overview sheets first, then closer where a transition or a doubt is, so dissolves and wipes are cut too; [rea-video](https://github.com/JuneYaooo/rea-video) cuts the shots there and separates voice from music; local OCR reads the subtitle track, only text on the subtitle line.
 2. **Cast**: a character table (disguises and costume changes merged into one person), then who is on screen in each shot and what they do.
 3. **Lines**: who says every line across the episode; lines where that disagrees with what the shots show are settled by looking at the frames.
 4. **Read the script**: scenes and the look in each, text on screen, camera angles and eyelines, dramatic beats, the point and emotion of every shot, information gaps; in a series every episode is read with what came before.

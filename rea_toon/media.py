@@ -52,9 +52,22 @@ def font_path() -> str | None:
 
 
 
+def read_image(path, flags: int | None = None):
+    """cv2.imread that also opens non-ASCII paths on Windows (imread returns None there). None if unreadable."""
+    import cv2
+    import numpy as np
+    try:
+        data = np.fromfile(str(path), dtype=np.uint8)
+    except OSError:
+        return None
+    if not data.size:
+        return None
+    return cv2.imdecode(data, cv2.IMREAD_COLOR if flags is None else flags)
+
+
 def mean_luma(p: Path) -> float:
     import cv2
-    return float(cv2.imread(str(p), cv2.IMREAD_GRAYSCALE).mean())
+    return float(read_image(p, cv2.IMREAD_GRAYSCALE).mean())
 
 
 
@@ -267,9 +280,19 @@ def image_motion(video: Path, start: float, dur: float, masks: list | None = Non
 
 # ---- contact sheets: several shots in one picture for one model call ----
 
-def contact_sheets(shots: list[dict], work: Path, per_sheet: int = 12, cols: int | None = None) -> list[Path]:
+SHEET_SIDE, SHEET_PIX = 1568, 1_150_000  # the largest picture a model reads without shrinking it (Claude; others are close)
+
+
+def contact_sheets(shots: list[dict], work: Path, per_sheet: int = 12, cols: int | None = None, name: str = "contact",
+                   fit: bool = False) -> list[Path]:
     """The middle frame of every shot, numbered, twelve to a picture. A tile keeps the shape of the video: a vertical
-    drama squeezed into wide tiles spends the same pixels on faces three times too wide."""
+    drama squeezed into wide tiles spends the same pixels on faces three times too wide.
+    A model scales every picture down to about the same size, so `per_sheet` is the price: twelve where faces are
+    told apart (the cast), twenty-four where the whole episode is read (scenes, beats: half the pictures).
+    fit: saved at the size the model reads (SHEET_SIDE / SHEET_PIX), not shrunk on its side; a reader that prices by
+    image tiles pays for the pixels sent."""
+    for old in layout.analysis(work).glob(f"{name}_*.jpg"):  # a sheet of an earlier cut with more shots
+        old.unlink()
     font = ImageFont.truetype(font_path(), 34) if font_path() else ImageFont.load_default()
     paths = []
     w0, h0 = Image.open(work / shots[0]["frames"]["mid"]).size if shots else (16, 9)
@@ -285,7 +308,11 @@ def contact_sheets(shots: list[dict], work: Path, per_sheet: int = 12, cols: int
             d.rectangle([0, 0, 64, 42], fill="white")
             d.text((6, 2), str(s["index"]), fill="black", font=font)
             sheet.paste(im, ((i % cols) * tw, (i // cols) * th))
-        p = layout.analysis(work, f"contact_{k // per_sheet + 1}.jpg")
+        if fit:
+            r = min(1.0, SHEET_SIDE / max(sheet.size), (SHEET_PIX / (sheet.width * sheet.height)) ** 0.5)
+            if r < 1:
+                sheet = sheet.resize((round(sheet.width * r), round(sheet.height * r)), Image.LANCZOS)
+        p = layout.analysis(work, f"{name}_{k // per_sheet + 1}.jpg")
         p.parent.mkdir(parents=True, exist_ok=True)
         sheet.save(p, quality=88)
         paths.append(p)
@@ -383,6 +410,14 @@ def yunet() -> Path:
     return p
 
 
+def face_detector(size: tuple[int, int], score: float, nms: float, top_k: int):
+    """YuNet loaded from memory (OpenCV 4.9+): loading by path fails for a non-ASCII home folder on Windows."""
+    import cv2
+    import numpy as np
+    return cv2.FaceDetectorYN.create("onnx", np.fromfile(str(yunet()), dtype=np.uint8), np.empty(0, np.uint8),
+                                     size, score, nms, top_k)
+
+
 def faces(image: Path, min_frac: float = 0.04) -> list[tuple[float, float, float, float, float]]:
     """Faces in a picture as (x, y, w, h, score) in pixels, biggest first; tiny background faces left out."""
     import cv2
@@ -390,11 +425,11 @@ def faces(image: Path, min_frac: float = 0.04) -> list[tuple[float, float, float
         cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)  # YuNet warns about backends on every call
     except AttributeError:
         pass
-    img = cv2.imread(str(image))
+    img = read_image(image)
     if img is None:
         return []
     h, w = img.shape[:2]
-    det = cv2.FaceDetectorYN.create(str(yunet()), "", (w, h), 0.6, 0.3, 20)
+    det = face_detector((w, h), 0.6, 0.3, 20)
     _, found = det.detect(img)
     out = [tuple(float(v) for v in (*r[:4], r[-1])) for r in (found if found is not None else []) if r[2] >= w * min_frac]
     return sorted(out, key=lambda f: -f[2] * f[3])
